@@ -10,7 +10,7 @@ COPY . .
 
 RUN npm run build
 
-RUN ls -R/app/dist
+# RUN ls -R/app/dist
 
 # production stage
 
