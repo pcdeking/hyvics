@@ -6,19 +6,19 @@ COPY package*.json ./
 RUN npm install --omit=dev
 
 COPY . .
-RUN npm run build
+#RUN npm run build
 
 # production stage
-FROM node:26-alpine
-WORKDIR /app
+#FROM node:26-alpine
+#WORKDIR /app
 
 # install production dependencies
-COPY package*.json ./
-RUN npm install --omit=dev
+#COPY package*.json ./
+#RUN npm install --omit=dev
 
 # copy built files from the backend stage
-COPY --from=backend /app/dist ./app
+#COPY --from=backend /app/dist ./app
 
 EXPOSE 5000
 
-ENTRYPOINT ["node", "dist/index.js"]
+ENTRYPOINT ["node", "index.js"]
