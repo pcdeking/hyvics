@@ -1,6 +1,6 @@
 FROM node:26-alpine As backend
 
-WORKDIR /build
+WORKDIR /app
 
 COPY package*.json ./
 RUN npm install
@@ -12,7 +12,7 @@ RUN npm run build
 FROM node:26-alpine
 WORKDIR /app
 
-COPY --from=backend /build/dist /app
+COPY --from=backend /app/dist /app
 
 EXPOSE 5000
 
