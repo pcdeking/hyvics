@@ -1,4 +1,4 @@
-FROM node:26-alpine
+FROM node:26-alpine AS builder
 
 WORKDIR /app
 
@@ -8,6 +8,16 @@ RUN npm install
 
 COPY . .
 
-EXPOSE 3000
+RUN npm run build
 
-CMD ["npm", "run"]
+
+# production stage
+
+FROM nginx:alpine
+
+COPY --from=builder /app/build /usr/share/nginx/html
+
+EXPOSE 80
+
+
+CMD ["nginx", "-g", "daemon off;"]
