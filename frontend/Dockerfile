@@ -10,6 +10,7 @@ COPY . .
 
 RUN npm run build
 
+ls -R/app/build
 
 # production stage
 
