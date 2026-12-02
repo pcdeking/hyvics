@@ -1,30 +1,54 @@
 services:
   db:
-    image: postgres:15.3
-    container_name: db
+    image: postgres:17.3
+    container_name: my-postgrss-db
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mypassword
       POSTGRES_DB: mydatabase
     ports:
       - "5432:5432"
     volumes:
-      - db_data:/var/lib/postgresql/data
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U myuser -d mydatabase"]
+      interval: 10s
+      timeout: 5s
+      retries: 5  
+    tmpfs:
+      - /tmp
+      - /run   
 
   backend:
-    build: ./backend
-    container_name: backend
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: my-backend-app
+    restart: unless-stopped
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     environment:
-      DATABASE_URL: postgres://postgres:password@db:5432/mydatabase
+      DATABASE_URL: postgres://myuser:mypassword@my-postgrss-db:5432/mydatabase
     ports:
       - "5000:5000"
 
   frontend:
-    build: ./frontend
-    container_name: frontend
+    build: 
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: my-frontend-app
+    restart: unless-stopped
     depends_on:
-      - backend
+      backend:
+        condition: service_started
+    environment:
+      PORT: 3000
+      REACT_APP_BACKEND_URL: http://my-backend-app:5000
     ports:
-      - "3000:3000"     
+      - "80:3000"     
+
+volumes:
+  db-data:
+    driver: local    
