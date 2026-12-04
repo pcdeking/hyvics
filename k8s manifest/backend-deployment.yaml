@@ -17,7 +17,7 @@ spec:
       containers:
       - name: hyvics-backend
         image: pcdeking/hyvics-backend:latest
-        imagePullPolicy: always
+        imagePullPolicy: Always
         ports:
         - containerPort: 5000
         env:
