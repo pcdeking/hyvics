@@ -40,3 +40,37 @@ jobs:
             ${{ secrets.DOCKER_USERNAME }}/hyvics-${{ matrix.component }}:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+# stage 2 deploy to minikube cluster
+  
+  deploy:
+    name: deploy to minikube on ec2
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy to Minikube via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            set -e
+            cd ~/hyvics
+            git pull origin main
+
+            # Apply any manifest updates (excluding secret.yaml which stays on the server)
+            kubectl apply -f "k8s manifest/"
+
+            # Update deployments to the exact commit SHA image just pushed
+            kubectl set image deployment/hyvics-backend-deployment \
+              hyvics-backend=${{ secrets.DOCKER_USERNAME }}/hyvics-backend:${{ github.sha }}
+
+            kubectl set image deployment/hyvics-frontend-deployment \
+              hyvics-frontend=${{ secrets.DOCKER_USERNAME }}/hyvics-frontend:${{ github.sha }}
+
+            # Wait for both rollouts to finish cleanly
+            kubectl rollout status deployment/hyvics-backend-deployment --timeout=120s
+            kubectl rollout status deployment/hyvics-frontend-deployment --timeout=120s
