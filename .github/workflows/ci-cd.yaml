@@ -58,6 +58,8 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
             set -e
+            export PATH=$PATH:/usr/local/bin:/snap/bin:$HOME/.local/bin
+
             cd ~/hyvics
             git pull origin main
 
