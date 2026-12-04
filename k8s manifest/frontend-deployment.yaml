@@ -16,8 +16,8 @@ spec:
     spec:
       containers:
       - name: hyvics-frontend
-        image: hyvics-frontend:latest
-        imagePullPolicy: IfNotPresent
+        image: pcdeking/hyvics-frontend:latest
+        imagePullPolicy: always
         ports:
         - containerPort: 80
         env:
