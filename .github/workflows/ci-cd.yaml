@@ -44,7 +44,7 @@ jobs:
 # stage 2 deploy to minikube cluster
   
   deploy:
-    name: deploy to minikube on ec2
+    name: deploy to minikube
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
