@@ -3,7 +3,7 @@ output "eks_cluster_name" {
   value       = module.eks.cluster_name
 }
 
-# output "vpc_name" {
-#   description = "The name of the VPC"
-#   value       = module.vpc.vpc_name
-# }
+output "vpc_name" {
+  description = "The name of the VPC"
+  value       = module.vpc.vpc_name
+}
